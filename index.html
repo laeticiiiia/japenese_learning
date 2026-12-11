@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Komorebi Japanese study</title>
+<meta name="claude:search" content="A cozy Japanese study site for beginners aiming at JLPT N5 and N4. It gives a drawn picture card each day, spaced review flashcards, hiragana and katakana practice, kanji, grammar lessons, listening, short readings and a study path.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+/* plan: a quiet study room; the day's paper card is the one bold object; dappled light behind */
+:root{--bg:#e2f4eb;--panel:#f7fdfa;--ink:#2e2650;--soft:#5f597b;--line:#bcdfcf;--plum:#7447b8;--matcha:#1f7557;--lamp:#a678e8;--leaf:#6fcfa833;--on:#fff;
+--jp:"Klee One","Hiragino Maru Gothic ProN","Yu Gothic",serif;--ui:"Zen Maru Gothic","Trebuchet MS",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191530;--panel:#251f43;--ink:#eeeafb;--soft:#b5afce;--line:#443a6b;--plum:#bda2f7;--matcha:#8fe0bd;--lamp:#8fe0bd;--leaf:#9d7cf526;--on:#191530;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#191530;--panel:#251f43;--ink:#eeeafb;--soft:#b5afce;--line:#443a6b;--plum:#bda2f7;--matcha:#8fe0bd;--lamp:#8fe0bd;--leaf:#9d7cf526;--on:#191530;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ui);padding:0 16px 60px;min-height:100vh}
+.light{position:fixed;inset:-10%;pointer-events:none;z-index:0;filter:blur(18px);animation:sway 18s ease-in-out infinite alternate;
+background:radial-gradient(circle at 12% 18%,var(--leaf) 0 7%,transparent 8%),radial-gradient(circle at 24% 9%,var(--leaf) 0 4%,transparent 5%),radial-gradient(circle at 83% 14%,var(--leaf) 0 9%,transparent 10%),radial-gradient(circle at 91% 37%,var(--leaf) 0 4%,transparent 5%),radial-gradient(circle at 7% 72%,var(--leaf) 0 6%,transparent 7%),radial-gradient(circle at 72% 88%,var(--leaf) 0 8%,transparent 9%)}
+@keyframes sway{to{transform:translate(2.5%,1.5%) rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header,nav,main{max-width:960px;margin:0 auto;position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 8px;flex-wrap:wrap}
+.brand{text-decoration:none;color:var(--ink);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand span{font:600 30px var(--jp)}.brand small{color:var(--soft)}
+.streak{font-weight:700;color:var(--matcha)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:4px 0 14px;border-bottom:2px dashed var(--line)}
+nav a{white-space:nowrap;padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--soft);font-weight:700}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+h1{font-size:26px;margin:26px 0 6px;text-wrap:balance}h2{font-size:20px;margin:28px 0 10px}h3{font-size:16px;margin:0 0 4px}
+p{max-width:65ch;margin:6px 0 12px}.muted{color:var(--soft)}
+[lang=ja]{font-family:var(--jp)}
+a{color:var(--plum)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:700}
+button:hover{border-color:var(--plum)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--plum);border-color:var(--plum);color:var(--on)}
+button.on{background:var(--matcha);border-color:var(--matcha);color:var(--on)}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+input,textarea{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 12px;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.today{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:34px;align-items:start;margin-top:22px}
+@media (max-width:700px){.today{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fdfcff;color:#2e2650;border-radius:14px;padding:14px 14px 20px;text-align:center;box-shadow:0 14px 34px #0f163033,0 2px 4px #0f163022;max-width:340px;width:100%;margin:0 auto;transform:rotate(-1.2deg)}
+.card .pic{background:#e2f4eb;border-radius:8px;border:1.5px solid #2e265022}
+.card .pic svg{display:block;width:100%;height:auto}
+.card .jp{font:600 clamp(44px,12vw,60px)/1.25 var(--jp);margin-top:8px}
+.card .kana{font:400 22px var(--jp);color:#7447b8}
+.card .en{font-weight:700;font-size:22px;margin-top:4px}
+.card .ro{color:#5f597b;letter-spacing:.04em}
+.tag{display:flex;justify-content:space-between;font-size:13px;color:#5f597b;padding:0 2px 8px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);counter-increment:s;flex-wrap:wrap}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:2px solid var(--matcha);display:grid;place-items:center;font-weight:700;flex:none}
+ol.steps li.done::before{content:"✓";background:var(--matcha);color:var(--on)}
+ol.steps div{flex:1;min-width:150px}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--matcha)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;cursor:pointer;font-weight:400}
+.tile svg{width:100%;height:auto;background:#e2f4eb;border-radius:8px;display:block}
+.tile b{font:600 22px var(--jp);display:block}
+.tile.locked{cursor:default;border-style:dashed;color:var(--soft);min-height:130px;display:grid;place-items:center}
+.kana-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:520px}
+.kana-grid button{border-radius:12px;padding:6px 0;line-height:1.2}
+.kana-grid b{font:600 26px var(--jp);display:block}.kana-grid small{color:var(--soft)}
+.kana-grid button.learned{border-color:var(--matcha)}
+.study{max-width:460px;margin:20px auto;text-align:center}
+.study .face{font:600 64px/1.3 var(--jp);overflow-wrap:anywhere}
+.study svg{width:200px;max-width:100%;background:#e2f4eb;border-radius:14px}
+.study .row{justify-content:center;margin-top:14px}
+.opts{display:grid;gap:8px;margin-top:12px}.opts button{border-radius:14px;text-align:left}
+.opts button.good{background:var(--matcha);color:var(--on);border-color:var(--matcha);opacity:1}
+.opts button.bad{background:var(--plum);color:var(--on);border-color:var(--plum);opacity:1}
+.list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.item b{font:600 24px var(--jp)}.item small{display:block;color:var(--soft)}
+.say{padding:2px 12px;font-size:14px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:12px 16px}
+summary{cursor:pointer;font-weight:700}
+.ex{border-left:4px solid var(--lamp);padding:2px 0 2px 12px;margin:10px 0}.ex b{font:600 20px var(--jp)}.ex small{display:block;color:var(--soft)}
+.story p{font-size:22px;line-height:2.2}rt{font-size:.55em;color:var(--soft)}.nofuri rt{visibility:hidden}
+#answer{white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:999px;display:none;z-index:5;max-width:92vw}
+</style>
+</head>
+<body>
+<div class="light" aria-hidden="true"></div>
+<header>
+  <a class="brand" href="#today"><span lang="ja">木漏れ日</span><small>komorebi, sunlight through leaves</small></a>
+  <div class="streak" id="streak"></div>
+</header>
+<nav id="nav">
+  <a href="#today">Today</a><a href="#kana">Kana</a><a href="#words">Words</a><a href="#kanji">Kanji</a><a href="#grammar">Grammar</a><a href="#practice">Practice</a><a href="#path">My path</a>
+</nav>
+<main id="main"><p>Opening your study room…</p></main>
+<div id="toast" role="status"></div>
+<script>
+// Original drawings, 100x100. P=pink R=red Y=yellow G=green B=blue O=orange N=brown W=white S=grey K=ink
+const ART=(()=>{
+const K="#2f3550",P="#f2a7b5",R="#dd5f5f",Y="#f4c95d",G="#8dbb82",B="#8ec5de",O="#eea05a",N="#b98962",W="#fffdf6",S="#c9ced8";
+const p=(d,f="none",x="")=>`<path d="${d}" fill="${f}" ${x}/>`;
+const c=(x,y,r,f="none")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const e=(x,y,a,b,f="none")=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const r=(x,y,w,h,q=3,f="none")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+const dot=(x,y,q=2.6)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${K}" stroke="none"/>`;
+const eyes=(a,b,y)=>dot(a,y)+dot(b,y);
+const petals=(x,y,d,s,f)=>[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-d}" rx="${s*.75}" ry="${s}" fill="${f}" transform="rotate(${a} ${x} ${y})"/>`).join("");
+const A={
+cat:p("M25 45L24 18L42 30Q50 28 58 30L76 18L75 45Q82 74 50 78Q18 74 25 45Z",O)+eyes(39,61,50)+p("M46 59L54 59L50 63Z",P)+p("M50 63q-4 6-9 2M50 63q4 6 9 2M30 60L12 57M30 66L14 70M70 60L88 57M70 66L86 70"),
+dog:e(50,52,28,27,"#f0d3a8")+p("M27 33Q8 36 14 62Q24 68 30 48Z",N)+p("M73 33Q92 36 86 62Q76 68 70 48Z",N)+eyes(40,60,47)+e(50,60,6,4,K)+p("M50 64v5M41 69q9 7 18 0")+p("M46 72q4 12 8 0",P),
+fish:p("M18 50Q42 22 70 50Q42 78 18 50Z",O)+p("M68 50L88 33V67Z",O)+dot(32,45)+p("M46 38q8 12 0 24M55 42q6 8 0 16")+c(14,28,3)+c(21,18,5),
+bird:e(48,55,25,23,B)+c(62,38,15,B)+p("M75 35L90 40L75 45Z",Y)+dot(65,35)+p("M34 52q14 22 28 3","#6aa9cc")+p("M24 52L8 42L12 62Z",B)+p("M42 77v10M55 77v10"),
+flower:p("M50 55V90")+p("M50 76Q30 62 22 74Q36 86 50 76Z",G)+p("M50 82Q68 66 80 78Q66 92 50 82Z",G)+petals(50,38,16,12,P)+c(50,38,8,Y),
+tree:p("M44 60h12v30H44Z",N)+p("M50 10C28 10 22 28 30 34C14 40 18 64 38 62Q50 70 62 62C82 64 86 40 70 34C78 28 72 10 50 10Z",G)+p("M12 90h76"),
+mountain:p("M6 82L40 24L58 56L68 42L94 82Z",G)+p("M30 41L40 24L50 42L44 38L40 44L35 38Z",W)+c(78,22,9,Y),
+river:p("M10 20h80v60H10Z",G,'stroke="none"')+p("M38 20C64 34 18 56 40 80H68C46 58 90 38 58 20Z",B)+p("M45 38q5 4 10 0M42 62q5 4 10 0")+c(22,38,7,"#6a9e68")+c(78,66,7,"#6a9e68"),
+sea:c(70,30,13,O)+p("M8 52Q19 42 30 52T52 52T74 52T92 50V86H8Z",B)+p("M16 66q8-7 16 0t16 0M44 76q8-7 16 0t16 0"),
+sun:c(50,50,21,Y)+p("M50 12v10M50 78v10M12 50h10M78 50h10M23 23l7 7M70 70l7 7M77 23l-7 7M30 70l-7 7")+eyes(43,57,46)+p("M42 57q8 7 16 0"),
+moon:p("M62 14C30 16 18 54 40 74C54 86 74 82 84 70C52 74 40 38 62 14Z",Y)+dot(44,48)+p("M44 60q4 4 8 2")+p("M74 22v10M69 27h10M82 46v6M79 49h6"),
+star:p("M50 12L61 37L88 40L68 58L74 85L50 71L26 85L32 58L12 40L39 37Z",Y)+eyes(43,57,52)+p("M44 61q6 5 12 0"),
+rain:p("M28 52C10 52 12 28 30 30C32 12 64 12 68 28C90 22 94 52 74 52Z",S)+p("M30 62l-5 12M50 62l-5 12M70 62l-5 12M40 76l-5 12M60 76l-5 12",B,'stroke="#4b93bd" stroke-width="4"'),
+snow:p("M50 14v72M19 32l62 36M81 32L19 68M40 18l10 9 10-9M40 82l10-9 10 9M19 44l13-4-2-13M81 56l-13 4 2 13M81 44l-13-4 2-13M19 56l13 4-2 13"),
+cloud:p("M24 70C6 70 8 44 28 46C28 24 62 20 68 42C92 36 98 70 74 70Z",W)+eyes(40,60,54)+p("M45 61q5 4 10 0"),
+fire:p("M52 10C58 28 80 38 78 62C76 80 64 88 50 88C34 88 22 78 22 60C22 46 32 40 34 28C42 34 44 40 44 46C52 38 56 24 52 10Z",O)+p("M50 52C58 62 64 66 62 76C60 84 42 86 38 76C36 66 46 62 50 52Z",Y),
+house:p("M22 46h56v40H22Z","#f0d3a8")+p("M12 50L50 16L88 50Z",R)+r(43,60,14,26,2,N)+r(27,56,11,11,1,B)+r(62,56,11,11,1,B),
+window:r(20,16,60,62,3,B)+p("M50 16v62M20 47h60")+p("M14 78h72v7H14Z",N)+p("M20 16Q36 32 24 62L20 66Z",P)+p("M80 16Q64 32 76 62L80 66Z",P),
+door:r(28,12,44,76,3,N)+r(36,20,28,24,2)+r(36,52,28,28,2)+c(63,50,3.5,Y)+p("M16 88h68"),
+chair:p("M30 14h8v76h-8Z",N)+r(30,18,34,10,3,N)+r(30,32,34,8,3,N)+p("M30 52h44v10H30Z",O)+p("M68 62v28M38 62v18"),
+desk:p("M10 40h80v10H10Z",N)+p("M18 50v38M82 50v38")+r(56,50,22,18,2,"#d7ac80")+dot(67,59)+r(20,30,24,10,1,B)+p("M62 40V28h12v12",P),
+book:p("M50 28Q32 16 10 24V76Q32 68 50 80Q68 68 90 76V24Q68 16 50 28Z",W)+p("M50 28v52")+p("M18 36q12-3 24 2M18 47q12-3 24 2M18 58q12-3 24 2M58 38q12-5 24-2M58 49q12-5 24-2"),
+pen:p("M66 12L82 28L38 72L22 56Z",B)+p("M22 56L38 72L16 82L12 78Z",S)+p("M60 18l16 16")+p("M14 88q20-8 34 0t38-2"),
+pencil:p("M68 12L88 32L40 80L20 60Z",Y)+p("M20 60L40 80L12 88Z","#f0d3a8")+p("M15 79l6 6-9 3Z",K)+p("M60 20l20 20",P),
+umbrella:p("M10 50C16 6 84 6 90 50Q80 40 70 50Q60 40 50 50Q40 40 30 50Q20 40 10 50Z",R)+p("M50 50v30q-2 10-14 6M50 10v6"),
+clock:c(50,52,34,W)+p("M50 30v22l16 10")+p("M22 22q-8 8-8 18M78 22q8 8 8 18")+dot(50,52,3.5)+p("M30 80l-8 10M70 80l8 10"),
+key:c(30,50,18,Y)+c(30,50,6,W)+p("M48 46H90v8H84v12h-8V54H68v10h-8V54H48Z",Y),
+phone:r(30,10,40,80,8,K)+r(35,19,30,58,2,B)+c(50,83,3,W)+p("M42 40q8-8 16 0M46 46q4-4 8 0")+dot(50,52),
+bag:p("M18 36h64l6 50H12Z",N)+p("M34 36Q34 14 50 14T66 36")+p("M16 52h68")+r(44,46,12,13,2,Y),
+shoes:p("M10 64Q10 40 26 40L38 54Q56 62 60 68V76H10Z",R)+p("M42 40Q42 20 58 20L70 34Q88 42 92 48V56H66",R)+p("M10 70h50M26 52l8-6"),
+hat:p("M28 62C28 22 72 22 72 62Z",Y)+e(50,64,42,11,Y)+p("M29 52q21 10 42 0v10q-21 10-42 0Z",R),
+glasses:c(28,54,18,B)+c(72,54,18,B)+p("M46 50q4-5 8 0M10 50L6 34M90 50l4-16")+p("M20 48l8-6M64 48l8-6"),
+tea:p("M24 36h52l-8 48H32Z",G)+e(50,36,26,7,"#c9d98a")+p("M40 24q-6-6 0-12M54 24q-6-6 0-12M66 26q-4-5 0-10")+p("M32 62h36"),
+water:p("M26 16h48l-7 72H33Z",W)+p("M29 40q10-7 21 0t21 0L67 88H33Z",B)+c(44,60,3)+c(56,72,4)+p("M34 24l3 12"),
+rice:p("M18 50C20 18 80 18 82 50Z",W)+p("M12 50h76C86 74 70 84 50 84S14 74 12 50Z",B)+p("M38 84h24v6H38Z",B)+p("M34 38l4 2M50 30l4 2M62 40l4 2"),
+bread:p("M18 40C6 24 28 14 50 14S94 24 82 40V84H18Z",O)+p("M25 42C18 30 34 22 50 22S82 30 75 42V77H25Z","#fbe3b3")+eyes(40,60,54)+p("M44 62q6 5 12 0"),
+egg:p("M50 12C32 12 20 44 20 60C20 80 34 88 50 88S80 80 80 60C80 44 68 12 50 12Z","#f6e3c4")+eyes(41,59,56)+p("M44 66q6 4 12 0")+p("M36 28q-5 6-7 14"),
+apple:p("M50 32C34 16 12 30 16 54C20 80 38 92 50 82C62 92 80 80 84 54C88 30 66 16 50 32Z",R)+p("M50 32q-2-12 6-20")+p("M56 20Q68 8 78 16Q68 28 56 20Z",G)+p("M28 44q2-8 9-10"),
+banana:p("M20 20C24 56 50 70 84 66L88 72C70 96 14 80 14 22Z",Y)+p("M14 22l2-10 8 1-4 9M84 66l8 2-4 6M20 40C28 68 52 78 78 74"),
+strawberry:p("M50 90C28 78 12 56 18 40C26 22 42 34 50 34S74 22 82 40C88 56 72 78 50 90Z",R)+p("M30 32L44 28L40 14L52 26L64 14L58 28L72 32L52 40Z",G)+[[34,50],[50,52],[66,50],[42,66],[58,66],[50,78]].map(a=>dot(a[0],a[1],1.8)).join(""),
+sushi:r(16,50,68,28,14,W)+p("M12 52C20 24 80 24 88 52C70 46 30 46 12 52Z",O)+p("M30 36l-8 12M48 32l-8 14M66 34l-8 12",W,'stroke="#fff3e0"')+p("M10 86h80"),
+ramen:p("M10 48h80C88 76 70 88 50 88S12 76 10 48Z",R)+e(50,48,40,11,Y)+c(34,47,8,W)+c(34,47,3,O)+p("M48 46q6-6 12 0t12 0M46 52q6-6 12 0t12 0")+p("M62 10L48 44M76 14L56 46")+p("M24 68h52"),
+onigiri:p("M42 16Q50 8 58 16L86 68Q92 84 74 86H26Q8 84 14 68Z",W)+r(34,62,32,24,2,"#3d5c4a")+eyes(39,61,42)+p("M45 50q5 5 10 0")+c(32,50,4,P)+c(68,50,4,P),
+cake:p("M16 44L66 24L86 44V80H16Z","#fbe3b3")+p("M16 44h70v10q-9 10-18 0q-9 10-18 0q-9 10-18 0q-8 8-16 0Z",W)+p("M16 66h70",P)+c(56,28,9,R)+p("M56 19q2-8 10-9"),
+coffee:p("M20 38h48v28c0 28-48 28-48 0Z",W)+p("M68 46c22-4 22 28-4 24")+e(44,38,24,6,N)+p("M34 28q-6-6 0-12M50 28q-6-6 0-12")+p("M14 90h60"),
+milk:p("M30 34L42 14h20l10 20v54H30Z",W)+p("M30 34h40M42 14v8h20v-8")+r(30,48,40,22,0,B)+eyes(43,57,57)+p("M46 63q4 3 8 0"),
+car:p("M10 68V52L24 48L34 28H66L78 48L90 54V68Z",R)+p("M37 34h12v14H30Z",B)+p("M54 34h10l8 14H54Z",B)+c(28,70,10,K)+c(72,70,10,K)+c(28,70,3,S)+c(72,70,3,S),
+train:r(22,12,56,66,16,G)+r(30,24,40,24,4,B)+p("M50 24v24")+c(34,62,5,Y)+c(66,62,5,Y)+p("M34 78L24 92M66 78l10 14M28 86h44"),
+bicycle:c(24,66,18)+c(76,66,18)+p("M24 66L40 40H68L52 66ZM40 40L52 66M76 66L64 28h12M34 38h14",R,'fill="none" stroke="#dd5f5f" stroke-width="4"'),
+airplane:p("M10 56L38 50L62 18H74L62 48L82 46L90 36H96L90 52L96 68H90L82 58L62 56L74 86H62L38 54L10 62Q2 58 10 56Z",S),
+ship:p("M8 62H92L78 82H22Z",R)+r(30,44,40,18,2,W)+r(42,26,12,18,1,Y)+c(40,53,3,B)+c(60,53,3,B)+p("M6 90q11-8 22 0t22 0t22 0t22 0")+p("M56 20q8-8 16-4"),
+eye:p("M8 50Q50 12 92 50Q50 88 8 50Z",W)+c(50,50,17,B)+dot(50,50,8)+c(54,45,3,W)+p("M24 30l-6-10M50 24V12M76 30l6-10"),
+ear:p("M34 78C48 94 66 82 66 68C66 56 82 50 80 32C76 6 28 6 26 40C24 56 32 62 34 78Z","#f6cdb0")+p("M38 40C40 22 66 22 66 38C66 50 50 52 54 64"),
+mouth:p("M14 44Q34 24 50 38Q66 24 86 44Q70 82 50 82T14 44Z",R)+p("M20 46Q50 56 80 46Q64 66 50 66T20 46Z",W),
+hand:p("M32 88V68L16 50q4-10 14-2l8 8V22q6-8 12 0v26V14q6-8 12 0v34V20q6-8 12 0v30V34q6-8 12 0v30q0 18-12 24Z","#f6cdb0"),
+rabbit:e(38,28,8,22,W)+e(62,28,8,22,W)+e(38,28,3,15,P)+e(62,28,3,15,P)+c(50,62,26,W)+eyes(41,59,58)+p("M47 66h6l-3 4Z",P)+p("M50 70q-3 6-8 2M50 70q3 6 8 2")+c(32,68,4,P)+c(68,68,4,P),
+bear:c(27,28,12,N)+c(73,28,12,N)+c(50,54,32,N)+e(50,66,15,12,"#f0d3a8")+eyes(38,62,48)+e(50,61,5,4,K)+p("M50 65v6M44 72q6 4 12 0"),
+frog:e(50,60,34,26,G)+c(31,34,13,G)+c(69,34,13,G)+dot(31,34,5)+dot(69,34,5)+p("M32 62q18 16 36 0")+c(25,58,4,P)+c(75,58,4,P),
+butterfly:p("M48 46C30 10 4 24 14 44C20 56 40 52 48 50Z",P)+p("M52 46C70 10 96 24 86 44C80 56 60 52 52 50Z",P)+p("M48 54C26 52 20 82 36 82Q48 80 48 58Z",Y)+p("M52 54C74 52 80 82 64 82Q52 80 52 58Z",Y)+e(50,56,4,24,K)+p("M48 32L40 16M52 32l8-16"),
+leaf:p("M18 82C10 40 40 10 86 14C90 60 60 90 18 82Z",G)+p("M12 88Q44 60 72 28M36 66l-4-18M48 54L46 36M44 59l20 1M57 45h16"),
+mushroom:p("M38 52h24l6 32q-18 8-36 0Z","#f6e3c4")+p("M10 54C12 6 88 6 90 54Q50 64 10 54Z",R)+c(34,32,7,W)+c(60,24,5,W)+c(70,42,6,W)+eyes(43,57,68)+p("M46 74q4 4 8 0"),
+cherryblossom:p("M8 86Q40 70 58 52Q70 40 92 36")+petals(40,38,15,12,"#f8c4d0")+c(40,38,6,Y)+petals(72,66,10,8,"#f8c4d0")+c(72,66,4,Y),
+bed:p("M10 30v56M90 56v30")+r(10,56,80,18,3,N)+r(16,42,24,14,6,W)+p("M36 56q4-16 24-10t30 10Z",B)+p("M70 14h14L70 30h14"),
+tv:r(10,26,80,54,8,N)+r(18,34,52,38,5,B)+c(80,44,4,Y)+c(80,58,4,Y)+p("M36 26L22 8M52 26L68 8M24 80l-6 10M76 80l6 10")+p("M24 66l12-14 10 10 8-8 10 12"),
+camera:r(10,30,80,52,8,S)+p("M32 30l6-12h24l6 12Z",S)+c(50,56,20,K)+c(50,56,11,B)+c(54,51,3,W)+r(18,38,12,8,2,Y),
+letter:r(12,26,76,52,4,W)+p("M12 28l38 30 38-30M12 76l28-28M88 76L60 48")+c(50,57,7,R),
+money:r(8,28,70,40,4,G)+c(43,48,12,W)+p("M38 41l5 7 5-7M43 48v9M38 49h10M38 54h10")+c(72,70,17,Y)+c(72,70,10),
+ticket:p("M10 30h80v14q-10 6 0 12v14H10V56q10-6 0-12Z",Y)+p("M66 30v40",Y,'stroke-dasharray="4 5"')+p("M22 44h32M22 56h22"),
+scissors:c(26,72,13,R)+c(26,72,5,W)+c(74,72,13,R)+c(74,72,5,W)+p("M34 62L72 14l4 6L44 66ZM66 62L28 14l-4 6 32 46Z",S)+dot(50,42),
+balloon:e(36,38,18,23,R)+e(66,32,17,22,B)+p("M36 61l-4 6h9ZM66 54l-4 6h9Z")+p("M37 67q-8 12 8 24M66 60q10 16-21 31")+p("M28 30q2-8 8-10M58 24q2-7 8-9"),
+rainbow:p("M10 74a40 40 0 0 1 80 0",R,'fill="none" stroke="#dd5f5f" stroke-width="8"')+p("M19 74a31 31 0 0 1 62 0",Y,'fill="none" stroke="#f4c95d" stroke-width="8"')+p("M28 74a22 22 0 0 1 44 0",B,'fill="none" stroke="#8ec5de" stroke-width="8"')+p("M6 78q2-14 14-10q10-6 14 6v6H6ZM66 80v-6q4-12 14-6q12-4 14 10v2Z",W)};
+return n=>`<svg viewBox="0 0 100 100" role="img" aria-label="Drawing" stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${A[n]||""}</svg>`;
+})();
+</script>
+<script>
+// Drawn cards, in daily order: art|written|hiragana|English
+const CARDS=`cat|猫|ねこ|cat
+dog|犬|いぬ|dog
+sun|太陽|たいよう|sun
+flower|花|はな|flower
+water|水|みず|water
+book|本|ほん|book
+mountain|山|やま|mountain
+fish|魚|さかな|fish
+apple|りんご|りんご|apple
+house|家|いえ|house
+moon|月|つき|moon
+tree|木|き|tree
+tea|お茶|おちゃ|green tea
+bird|鳥|とり|bird
+umbrella|傘|かさ|umbrella
+rain|雨|あめ|rain
+rice|ご飯|ごはん|cooked rice, meal
+car|車|くるま|car
+star|星|ほし|star
+egg|卵|たまご|egg
+river|川|かわ|river
+chair|椅子|いす|chair
+eye|目|め|eye
+train|電車|でんしゃ|train
+bread|パン|ぱん|bread
+clock|時計|とけい|clock, watch
+sea|海|うみ|sea
+hand|手|て|hand
+cherryblossom|桜|さくら|cherry blossom
+bag|鞄|かばん|bag
+snow|雪|ゆき|snow
+milk|牛乳|ぎゅうにゅう|milk
+rabbit|兎|うさぎ|rabbit
+window|窓|まど|window
+mouth|口|くち|mouth
+pencil|鉛筆|えんぴつ|pencil
+banana|バナナ|ばなな|banana
+cloud|雲|くも|cloud
+shoes|靴|くつ|shoes
+phone|電話|でんわ|telephone
+sushi|寿司|すし|sushi
+bicycle|自転車|じてんしゃ|bicycle
+ear|耳|みみ|ear
+fire|火|ひ|fire
+desk|机|つくえ|desk
+coffee|コーヒー|こーひー|coffee
+hat|帽子|ぼうし|hat
+frog|蛙|かえる|frog
+door|ドア|どあ|door
+strawberry|苺|いちご|strawberry
+key|鍵|かぎ|key
+airplane|飛行機|ひこうき|airplane
+ramen|ラーメン|らーめん|ramen
+bear|熊|くま|bear
+glasses|眼鏡|めがね|glasses
+letter|手紙|てがみ|letter
+onigiri|おにぎり|おにぎり|rice ball
+ship|船|ふね|ship
+money|お金|おかね|money
+leaf|葉|は|leaf
+pen|ペン|ぺん|pen
+cake|ケーキ|けーき|cake
+tv|テレビ|てれび|television
+butterfly|蝶|ちょう|butterfly
+bed|ベッド|べっど|bed
+ticket|切符|きっぷ|ticket
+camera|カメラ|かめら|camera
+mushroom|茸|きのこ|mushroom
+scissors|はさみ|はさみ|scissors
+rainbow|虹|にじ|rainbow
+balloon|風船|ふうせん|balloon`.split("\n").map(l=>{const[a,j,k,en]=l.split("|");return{id:"w:"+j,art:a,jp:j,kana:k,en}});
+
+// More vocabulary: written|reading|English
+const VOCAB={
+"Greetings and phrases":`おはようございます||good morning
+こんにちは||hello, good afternoon
+こんばんは||good evening
+おやすみなさい||good night
+さようなら||goodbye
+ありがとうございます||thank you
+すみません||excuse me, sorry
+ごめんなさい||I'm sorry
+はい||yes
+いいえ||no
+お願いします|おねがいします|please
+はじめまして||nice to meet you
+いただきます||said before eating
+ごちそうさまでした||said after eating
+いってきます||I'm heading out
+ただいま||I'm home
+おかえりなさい||welcome back
+大丈夫|だいじょうぶ|all right`,
+"People":`私|わたし|I, me
+あなた||you
+友達|ともだち|friend
+先生|せんせい|teacher
+学生|がくせい|student
+人|ひと|person
+男の人|おとこのひと|man
+女の人|おんなのひと|woman
+子供|こども|child
+家族|かぞく|family
+父|ちち|my father
+母|はは|my mother
+お父さん|おとうさん|father, dad
+お母さん|おかあさん|mother, mum
+兄|あに|older brother
+姉|あね|older sister
+弟|おとうと|younger brother
+妹|いもうと|younger sister
+医者|いしゃ|doctor
+会社員|かいしゃいん|office worker`,
+"Question words":`何|なに|what
+誰|だれ|who
+どこ||where
+いつ||when
+どうして||why
+どう||how
+いくら||how much
+いくつ||how many, how old
+どれ||which one
+どちら||which way
+これ||this one
+それ||that one
+あれ||that one over there
+ここ||here
+そこ||there
+あそこ||over there`,
+"Time":`今日|きょう|today
+明日|あした|tomorrow
+昨日|きのう|yesterday
+今|いま|now
+朝|あさ|morning
+昼|ひる|noon, daytime
+夜|よる|night
+毎日|まいにち|every day
+週末|しゅうまつ|weekend
+今年|ことし|this year
+来年|らいねん|next year
+去年|きょねん|last year
+午前|ごぜん|a.m.
+午後|ごご|p.m.
+月曜日|げつようび|Monday
+火曜日|かようび|Tuesday
+水曜日|すいようび|Wednesday
+木曜日|もくようび|Thursday
+金曜日|きんようび|Friday
+土曜日|どようび|Saturday
+日曜日|にちようび|Sunday`,
+"Numbers":`一|いち|one
+二|に|two
+三|さん|three
+四|よん|four
+五|ご|five
+六|ろく|six
+七|なな|seven
+八|はち|eight
+九|きゅう|nine
+十|じゅう|ten
+百|ひゃく|hundred
+千|せん|thousand
+一万|いちまん|ten thousand`,
+"Places":`学校|がっこう|school
+会社|かいしゃ|company
+駅|えき|station
+店|みせ|shop
+病院|びょういん|hospital
+銀行|ぎんこう|bank
+郵便局|ゆうびんきょく|post office
+図書館|としょかん|library
+公園|こうえん|park
+部屋|へや|room
+トイレ|といれ|toilet
+レストラン|れすとらん|restaurant
+コンビニ|こんびに|convenience store
+町|まち|town
+国|くに|country
+日本|にほん|Japan
+大学|だいがく|university
+空港|くうこう|airport`,
+"Verbs":`行く|いく|to go
+来る|くる|to come
+帰る|かえる|to return home
+食べる|たべる|to eat
+飲む|のむ|to drink
+見る|みる|to see, watch
+聞く|きく|to listen, ask
+話す|はなす|to speak
+読む|よむ|to read
+書く|かく|to write
+買う|かう|to buy
+する||to do
+寝る|ねる|to sleep
+起きる|おきる|to wake up
+会う|あう|to meet
+ある||to exist (things)
+いる||to exist (people, animals)
+わかる||to understand
+知る|しる|to get to know
+思う|おもう|to think
+言う|いう|to say
+待つ|まつ|to wait
+持つ|もつ|to hold, have
+使う|つかう|to use
+作る|つくる|to make
+働く|はたらく|to work
+勉強する|べんきょうする|to study
+遊ぶ|あそぶ|to play, hang out
+歩く|あるく|to walk
+走る|はしる|to run
+泳ぐ|およぐ|to swim
+乗る|のる|to ride, board
+降りる|おりる|to get off
+開ける|あける|to open
+閉める|しめる|to close
+教える|おしえる|to teach, tell
+習う|ならう|to learn from someone
+覚える|おぼえる|to memorise
+忘れる|わすれる|to forget
+始める|はじめる|to begin
+終わる|おわる|to end
+死ぬ|しぬ|to die
+立つ|たつ|to stand
+座る|すわる|to sit`,
+"Adjectives":`大きい|おおきい|big
+小さい|ちいさい|small
+新しい|あたらしい|new
+古い|ふるい|old (things)
+良い|いい|good
+悪い|わるい|bad
+暑い|あつい|hot (weather)
+寒い|さむい|cold (weather)
+冷たい|つめたい|cold (to touch)
+高い|たかい|high, expensive
+安い|やすい|cheap
+低い|ひくい|low
+長い|ながい|long
+短い|みじかい|short
+楽しい|たのしい|fun
+面白い|おもしろい|interesting, funny
+難しい|むずかしい|difficult
+易しい|やさしい|easy
+美味しい|おいしい|delicious
+忙しい|いそがしい|busy
+可愛い|かわいい|cute
+早い|はやい|early, fast
+遅い|おそい|late, slow
+赤い|あかい|red
+青い|あおい|blue
+白い|しろい|white
+黒い|くろい|black
+好き|すき|liked
+嫌い|きらい|disliked
+きれい||pretty, clean
+静か|しずか|quiet
+賑やか|にぎやか|lively
+元気|げんき|healthy, energetic
+有名|ゆうめい|famous
+便利|べんり|convenient
+上手|じょうず|skilful
+下手|へた|unskilful
+暇|ひま|free, not busy`,
+"Adverbs and links":`とても||very
+少し|すこし|a little
+たくさん||a lot
+もっと||more
+いつも||always
+よく||often, well
+時々|ときどき|sometimes
+全然|ぜんぜん|not at all (with negative)
+まだ||not yet, still
+もう||already
+一緒に|いっしょに|together
+ゆっくり||slowly
+そして||and then
+でも||but
+だから||so, therefore`,
+"N4 step up":`経験|けいけん|experience
+準備|じゅんび|preparation
+約束|やくそく|promise
+予定|よてい|plan, schedule
+旅行|りょこう|trip
+意味|いみ|meaning
+説明|せつめい|explanation
+質問|しつもん|question
+答え|こたえ|answer
+理由|りゆう|reason
+天気|てんき|weather
+季節|きせつ|season
+地震|じしん|earthquake
+事故|じこ|accident
+趣味|しゅみ|hobby
+習慣|しゅうかん|habit, custom
+将来|しょうらい|future
+最近|さいきん|recently
+特に|とくに|especially
+必ず|かならず|without fail
+決める|きめる|to decide
+調べる|しらべる|to look up
+続ける|つづける|to continue
+集める|あつめる|to collect
+手伝う|てつだう|to help
+迎える|むかえる|to go and meet
+送る|おくる|to send
+届ける|とどける|to deliver
+壊れる|こわれる|to break (by itself)
+直す|なおす|to fix
+選ぶ|えらぶ|to choose
+比べる|くらべる|to compare
+びっくりする||to be surprised
+心配|しんぱい|worry
+安全|あんぜん|safe
+危ない|あぶない|dangerous
+恥ずかしい|はずかしい|embarrassing
+嬉しい|うれしい|happy
+悲しい|かなしい|sad
+寂しい|さびしい|lonely`};
+
+// Kanji: char,meaning,reading(s),example,example reading
+const KANJI={
+N5:`一,one,いち・ひと,一つ,ひとつ|二,two,に・ふた,二人,ふたり|三,three,さん・み,三月,さんがつ|四,four,し・よん,四時,よじ|五,five,ご・いつ,五分,ごふん|六,six,ろく・む,六百,ろっぴゃく|七,seven,しち・なな,七日,なのか|八,eight,はち・や,八百屋,やおや|九,nine,きゅう・ここの,九時,くじ|十,ten,じゅう・とお,十日,とおか|百,hundred,ひゃく,三百,さんびゃく|千,thousand,せん・ち,三千,さんぜん|万,ten thousand,まん,一万,いちまん|円,yen / circle,えん・まる,百円,ひゃくえん|日,day / sun,にち・ひ,日曜日,にちようび|月,month / moon,げつ・つき,一月,いちがつ|火,fire,か・ひ,火曜日,かようび|水,water,すい・みず,水曜日,すいようび|木,tree,もく・き,木曜日,もくようび|金,gold / money,きん・かね,お金,おかね|土,earth,ど・つち,土曜日,どようび|年,year,ねん・とし,今年,ことし|時,time / hour,じ・とき,時間,じかん|分,minute / part,ふん・わ,半分,はんぶん|半,half,はん,三時半,さんじはん|今,now,こん・いま,今日,きょう|週,week,しゅう,今週,こんしゅう|毎,every,まい,毎日,まいにち|何,what,なに・なん,何時,なんじ|間,between,かん・あいだ,時間,じかん|午,noon,ご,午後,ごご|前,before / front,ぜん・まえ,名前,なまえ|後,after / behind,ご・あと,後で,あとで|先,ahead,せん・さき,先生,せんせい|上,up,じょう・うえ,上手,じょうず|下,down,か・した,下手,へた|中,middle,ちゅう・なか,中国,ちゅうごく|外,outside,がい・そと,外国,がいこく|右,right,う・みぎ,右手,みぎて|左,left,さ・ひだり,左手,ひだりて|北,north,ほく・きた,北口,きたぐち|南,south,なん・みなみ,南口,みなみぐち|東,east,とう・ひがし,東京,とうきょう|西,west,せい・にし,西口,にしぐち|人,person,じん・ひと,日本人,にほんじん|男,man,だん・おとこ,男の子,おとこのこ|女,woman,じょ・おんな,女の子,おんなのこ|子,child,し・こ,子供,こども|父,father,ふ・ちち,お父さん,おとうさん|母,mother,ぼ・はは,お母さん,おかあさん|友,friend,ゆう・とも,友達,ともだち|口,mouth,こう・くち,入口,いりぐち|目,eye,もく・め,目的,もくてき|耳,ear,じ・みみ,耳,みみ|手,hand,しゅ・て,手紙,てがみ|足,foot / enough,そく・あし,足りる,たりる|力,power,りょく・ちから,力,ちから|山,mountain,さん・やま,火山,かざん|川,river,せん・かわ,川,かわ|天,heaven,てん,天気,てんき|気,spirit,き,元気,げんき|雨,rain,う・あめ,大雨,おおあめ|花,flower,か・はな,花火,はなび|空,sky / empty,くう・そら,空港,くうこう|魚,fish,ぎょ・さかな,魚屋,さかなや|大,big,だい・おお,大学,だいがく|小,small,しょう・ちい,小学校,しょうがっこう|長,long / leader,ちょう・なが,社長,しゃちょう|高,tall / expensive,こう・たか,高校,こうこう|安,cheap / safe,あん・やす,安い,やすい|新,new,しん・あたら,新聞,しんぶん|古,old,こ・ふる,中古,ちゅうこ|白,white,はく・しろ,白い,しろい|多,many,た・おお,多い,おおい|少,few,しょう・すく,少し,すこし|学,study,がく・まな,学生,がくせい|校,school,こう,学校,がっこう|生,life / birth,せい・い,先生,せんせい|本,book / origin,ほん・もと,日本,にほん|名,name,めい・な,有名,ゆうめい|書,write,しょ・か,辞書,じしょ|読,read,どく・よ,読む,よむ|聞,hear,ぶん・き,聞く,きく|話,talk,わ・はな,電話,でんわ|語,language,ご・かた,日本語,にほんご|見,see,けん・み,見る,みる|言,say,げん・い,言葉,ことば|行,go,こう・い,銀行,ぎんこう|来,come,らい・く,来年,らいねん|出,go out,しゅつ・で,出口,でぐち|入,enter,にゅう・い,入る,はいる|食,eat,しょく・た,食べ物,たべもの|飲,drink,いん・の,飲み物,のみもの|買,buy,ばい・か,買い物,かいもの|休,rest,きゅう・やす,休み,やすみ|立,stand,りつ・た,立つ,たつ|会,meet,かい・あ,会社,かいしゃ|社,company,しゃ,会社,かいしゃ|店,shop,てん・みせ,店員,てんいん|駅,station,えき,駅前,えきまえ|道,road,どう・みち,北海道,ほっかいどう|車,car,しゃ・くるま,電車,でんしゃ|電,electricity,でん,電気,でんき|国,country,こく・くに,外国,がいこく`,
+N4:`思,think,し・おも,思い出,おもいで|考,consider,こう・かんが,考える,かんがえる|知,know,ち・し,知る,しる|教,teach,きょう・おし,教室,きょうしつ|習,learn,しゅう・なら,練習,れんしゅう|勉,effort,べん,勉強,べんきょう|強,strong,きょう・つよ,強い,つよい|弱,weak,じゃく・よわ,弱い,よわい|研,polish,けん,研究,けんきゅう|究,research,きゅう,研究,けんきゅう|試,try,し・ため,試験,しけん|験,test,けん,経験,けいけん|問,question,もん・と,問題,もんだい|題,topic,だい,宿題,しゅくだい|答,answer,とう・こた,答え,こたえ|質,quality,しつ,質問,しつもん|文,sentence,ぶん,作文,さくぶん|字,letter,じ,漢字,かんじ|漢,China,かん,漢字,かんじ|英,English,えい,英語,えいご|歌,song,か・うた,歌手,かしゅ|音,sound,おん・おと,音楽,おんがく|楽,fun / music,がく・たの,楽しい,たのしい|画,picture,が・かく,映画,えいが|映,reflect,えい・うつ,映画,えいが|写,copy,しゃ・うつ,写真,しゃしん|真,true,しん・ま,写真,しゃしん|色,colour,しょく・いろ,茶色,ちゃいろ|赤,red,せき・あか,赤ちゃん,あかちゃん|青,blue,せい・あお,青空,あおぞら|黒,black,こく・くろ,黒い,くろい|春,spring,しゅん・はる,春休み,はるやすみ|夏,summer,か・なつ,夏休み,なつやすみ|秋,autumn,しゅう・あき,秋,あき|冬,winter,とう・ふゆ,冬休み,ふゆやすみ|朝,morning,ちょう・あさ,今朝,けさ|昼,noon,ちゅう・ひる,昼ご飯,ひるごはん|夜,night,や・よる,今夜,こんや|夕,evening,せき・ゆう,夕方,ゆうがた|旅,travel,りょ・たび,旅行,りょこう|館,building,かん,図書館,としょかん|図,diagram,ず・と,地図,ちず|地,ground,ち・じ,地下鉄,ちかてつ|鉄,iron,てつ,地下鉄,ちかてつ|病,illness,びょう,病気,びょうき|院,institution,いん,病院,びょういん|医,medicine,い,医者,いしゃ|者,person,しゃ・もの,医者,いしゃ|体,body,たい・からだ,体,からだ|頭,head,とう・あたま,頭,あたま|顔,face,がん・かお,顔,かお|首,neck,しゅ・くび,手首,てくび|心,heart,しん・こころ,心配,しんぱい|家,home,か・いえ,家族,かぞく|族,family,ぞく,家族,かぞく|兄,older brother,きょう・あに,兄弟,きょうだい|弟,younger brother,てい・おとうと,弟,おとうと|姉,older sister,し・あね,お姉さん,おねえさん|妹,younger sister,まい・いもうと,妹,いもうと|屋,shop / roof,おく・や,部屋,へや|室,room,しつ,教室,きょうしつ|部,section,ぶ,全部,ぜんぶ|堂,hall,どう,食堂,しょくどう|町,town,ちょう・まち,町,まち|村,village,そん・むら,村,むら|市,city,し・いち,市役所,しやくしょ|京,capital,きょう,京都,きょうと|都,metropolis,と・みやこ,都合,つごう|池,pond,ち・いけ,池,いけ|海,sea,かい・うみ,海外,かいがい|風,wind,ふう・かぜ,台風,たいふう|犬,dog,けん・いぬ,子犬,こいぬ|牛,cow,ぎゅう・うし,牛肉,ぎゅうにく|肉,meat,にく,肉屋,にくや|鳥,bird,ちょう・とり,小鳥,ことり|茶,tea,ちゃ,お茶,おちゃ|飯,meal,はん・めし,ご飯,ごはん|料,fee,りょう,料理,りょうり|理,reason,り,料理,りょうり|味,taste,み・あじ,意味,いみ|意,idea,い,注意,ちゅうい|使,use,し・つか,使う,つかう|作,make,さく・つく,作る,つくる|持,hold,じ・も,気持ち,きもち|待,wait,たい・ま,招待,しょうたい|開,open,かい・あ,開く,あく|閉,close,へい・し,閉める,しめる|始,begin,し・はじ,始まる,はじまる|終,end,しゅう・お,終わる,おわる|起,wake,き・お,起きる,おきる|寝,sleep,しん・ね,昼寝,ひるね|歩,walk,ほ・ある,散歩,さんぽ|走,run,そう・はし,走る,はしる|止,stop,し・と,中止,ちゅうし|帰,return,き・かえ,帰国,きこく|送,send,そう・おく,放送,ほうそう|借,borrow,しゃく・か,借りる,かりる|貸,lend,たい・か,貸す,かす|働,work,どう・はたら,働く,はたらく|仕,serve,し,仕事,しごと|事,matter,じ・こと,仕事,しごと`};
+
+// Grammar: title|pattern explanation|example;;romaji;;English (^ separates examples)|question|right|wrong|wrong
+const GRAMMAR={N5:[
+["X は Y です — saying what something is","は (read wa) marks the topic. です makes the sentence polite, like 'is' or 'am'.","私は学生です。;;Watashi wa gakusei desu.;;I am a student.^これは本です。;;Kore wa hon desu.;;This is a book.","私___学生です。","は","を","に"],
+["か — making a question","Add か to the end. The word order does not change.","これは何ですか。;;Kore wa nan desu ka.;;What is this?","元気です___。","か","を","の"],
+["じゃないです — is not","Replace です with じゃないです (casual: じゃない).","猫じゃないです。;;Neko ja nai desu.;;It is not a cat.","先生___ないです。","じゃ","は","を"],
+["でした — was","Past of です is でした. 'Was not' is じゃなかったです.","昨日は雨でした。;;Kinō wa ame deshita.;;Yesterday was rainy.","昨日は休み___。","でした","です","ます"],
+["の — belonging","A の B means A's B.","私の傘です。;;Watashi no kasa desu.;;It is my umbrella.^日本語の本;;nihongo no hon;;a Japanese-language book","友達___車","の","を","で"],
+["も — also","も replaces は, が or を to mean 'too'.","私も行きます。;;Watashi mo ikimasu.;;I'm going too.","猫は好きです。犬___好きです。","も","を","で"],
+["を — the object","を (read o) marks what the action is done to.","パンを食べます。;;Pan o tabemasu.;;I eat bread.","水___飲みます。","を","に","は"],
+["ます / ません — polite verbs","ます is present or future. ません is the negative.","毎朝、お茶を飲みます。;;Maiasa, ocha o nomimasu.;;I drink tea every morning.^テレビを見ません。;;Terebi o mimasen.;;I don't watch TV.","肉を食べ___。(I don't eat meat)","ません","ます","ました"],
+["ました — past verbs","ました is 'did'. ませんでした is 'did not'.","映画を見ました。;;Eiga o mimashita.;;I watched a film.","昨日、本を読み___。","ました","ます","ません"],
+["に / へ — where to and when","に marks a destination or a clock time. へ (read e) marks direction.","学校に行きます。;;Gakkō ni ikimasu.;;I go to school.^七時に起きます。;;Shichiji ni okimasu.;;I get up at seven.","三時___会いましょう。","に","を","で"],
+["で — where something happens, and how","で marks the place of an action or the tool used.","図書館で勉強します。;;Toshokan de benkyō shimasu.;;I study at the library.^電車で行きます。;;Densha de ikimasu.;;I go by train.","カフェ___コーヒーを飲みます。","で","を","へ"],
+["あります / います — there is","います for people and animals, あります for things. Place に thing が.","部屋に猫がいます。;;Heya ni neko ga imasu.;;There is a cat in the room.^机の上に本があります。;;Tsukue no ue ni hon ga arimasu.;;There is a book on the desk.","公園に子供が___。","います","あります","です"],
+["が好き — liking things","The liked thing takes が.","音楽が好きです。;;Ongaku ga suki desu.;;I like music.","すし___好きです。","が","を","に"],
+["い-adjectives","Negative: drop い and add くない. Past: drop い and add かった.","寒いです。;;Samui desu.;;It's cold.^寒くないです。;;Samukunai desu.;;It's not cold.^楽しかったです。;;Tanoshikatta desu.;;It was fun.","'It was hot' is 暑___です。","かった","くない","いでした"],
+["な-adjectives","Use な before a noun. They conjugate like nouns.","静かな町です。;;Shizuka na machi desu.;;It's a quiet town.","きれい___花","な","の","い"],
+["て-form — joining and asking","う・つ・る→って, む・ぶ・ぬ→んで, く→いて, ぐ→いで, す→して. Ichidan verbs drop る and add て. 行く→行って.","起きて、朝ご飯を食べます。;;Okite, asagohan o tabemasu.;;I get up and eat breakfast.","The て-form of 飲む is","飲んで","飲って","飲いて"],
+["てください — please do","て-form plus ください.","ゆっくり話してください。;;Yukkuri hanashite kudasai.;;Please speak slowly.","ここに名前を書い___ください。","て","た","ます"],
+["ています — doing now","て-form plus います, for an action in progress or a lasting state.","今、勉強しています。;;Ima, benkyō shite imasu.;;I'm studying now.","雨が降っ___。(It is raining)","ています","てください","ました"],
+["たい — want to","Verb stem plus たい.","日本に行きたいです。;;Nihon ni ikitai desu.;;I want to go to Japan.","寿司を食べ___です。","たい","ます","て"],
+["から — because","Reason comes first, then から.","暑いから、水を飲みます。;;Atsui kara, mizu o nomimasu.;;It's hot, so I drink water.","忙しい___、行きません。","から","まで","より"],
+["ませんか / ましょう — invitations","ませんか is 'won't you?'. ましょう is 'let's'.","一緒に帰りませんか。;;Issho ni kaerimasen ka.;;Shall we go home together?^行きましょう。;;Ikimashō.;;Let's go.","'Let's eat' is 食べ___。","ましょう","ません","ました"]],
+N4:[
+["Plain form — the casual speech of videos","Dictionary form (食べる), ない (食べない), た (食べた), なかった (食べなかった). Friends and anime characters speak this way.","今日は行かない。;;Kyō wa ikanai.;;I'm not going today.","Plain past of 行く is","行った","行いた","行きた"],
+["ことができる — can","Dictionary form plus ことができる.","漢字を読むことができます。;;Kanji o yomu koto ga dekimasu.;;I can read kanji.","泳ぐ___ができます。","こと","もの","ところ"],
+["Potential form","う-verbs change the last sound to the え-row plus る (話す→話せる). る-verbs take られる.","日本語が少し話せます。;;Nihongo ga sukoshi hanasemasu.;;I can speak a little Japanese.","The potential of 読む is","読める","読まれる","読ませる"],
+["ことがある — have done","た-form plus ことがある for experience.","京都に行ったことがあります。;;Kyōto ni itta koto ga arimasu.;;I have been to Kyoto.","納豆を食べ___ことがあります。","た","る","て"],
+["なければならない — must","ない-stem plus なければならない. Spoken: なきゃ.","もう帰らなければなりません。;;Mō kaeranakereba narimasen.;;I have to go home now.","勉強し___ならない。","なければ","ないで","ても"],
+["てもいい / てはいけない — may, must not","て-form plus もいい to allow, はいけない to forbid.","写真を撮ってもいいですか。;;Shashin o totte mo ii desu ka.;;May I take a photo?","ここで寝___はいけません。","て","た","る"],
+["と思う — I think","Plain form plus と思う.","明日は晴れだと思います。;;Ashita wa hare da to omoimasu.;;I think it will be sunny tomorrow.","いい本だ___思う。","と","を","に"],
+["つもり — intend to","Dictionary form plus つもりです.","来年、日本へ行くつもりです。;;Rainen, Nihon e iku tsumori desu.;;I intend to go to Japan next year.","毎日勉強する___です。","つもり","ほう","ため"],
+["たら — if, when","た-form plus ら.","家に着いたら、電話してください。;;Ie ni tsuitara, denwa shite kudasai.;;Call me when you get home.","雨が降っ___、行きません。","たら","ても","ながら"],
+["ば — if (condition)","う-verbs: え-row plus ば. い-adjectives: ければ.","安ければ、買います。;;Yasukereba, kaimasu.;;If it's cheap, I'll buy it.","行け___わかる。","ば","て","と"],
+["ながら — while","Verb stem plus ながら, for two actions by one person.","音楽を聞きながら歩きます。;;Ongaku o kikinagara arukimasu.;;I walk while listening to music.","テレビを見___食べる。","ながら","たら","ので"],
+["ので — because (softer)","Plain form plus ので. Nouns and な-adjectives take なので.","用事があるので、帰ります。;;Yōji ga aru node, kaerimasu.;;I have something to do, so I'll go.","静かな___、よく眠れます。","ので","のに","から"],
+["のに — even though","Shows an unexpected result.","勉強したのに、忘れました。;;Benkyō shita noni, wasuremashita.;;Even though I studied, I forgot.","春な___、寒いです。","のに","ので","なら"],
+["そうです — looks like","Drop い from an adjective and add そう.","おいしそうです。;;Oishisō desu.;;It looks delicious.","このケーキはおいし___です。","そう","らしい","よう"],
+["てみる / ておく / てしまう","てみる try doing. ておく do in advance. てしまう finish, or do by regret (spoken ちゃう).","食べてみます。;;Tabete mimasu.;;I'll try eating it.^忘れちゃった。;;Wasurechatta.;;I forgot, oh no.","'I'll try wearing it' is 着て___。","みる","おく","しまう"],
+["Giving and receiving","あげる give outward, くれる give to me, もらう receive.","友達が本をくれました。;;Tomodachi ga hon o kuremashita.;;A friend gave me a book.","母にお金を___。(I received)","もらいました","くれました","あげました"],
+["ようになる — become able","Shows a change over time.","日本語がわかるようになりました。;;Nihongo ga wakaru yō ni narimashita.;;I've come to understand Japanese.","漢字が読める___になった。","よう","そう","こと"],
+["Passive (れる・られる)","う-verbs: あ-row plus れる. Something is done to the subject.","先生にほめられました。;;Sensei ni homeraremashita.;;I was praised by the teacher.","The passive of 読む is","読まれる","読める","読ませる"]]};
+
+// Readings: title, lines [ruby html, English], question, right, wrong, wrong
+const STORIES=[
+["わたしの いえ (my home)",[["わたしの いえは ちいさいです。","My house is small."],["いえに ねこが います。","There is a cat in the house."],["なまえは モモです。しろい ねこです。","Her name is Momo. She is a white cat."]],"What colour is the cat?","White","Black","Brown"],
+["あさ (morning)",[["まいあさ ７じに おきます。","I get up at 7 every morning."],["パンを たべて、おちゃを のみます。","I eat bread and drink tea."],["それから でんしゃで がっこうに いきます。","Then I go to school by train."]],"How does the writer get to school?","By train","By bicycle","On foot"],
+["にちようび (Sunday)",[["きのうは にちようびでした。","Yesterday was Sunday."],["<ruby>友達<rt>ともだち</rt></ruby>と こうえんへ いきました。","I went to the park with a friend."],["<ruby>天気<rt>てんき</rt></ruby>が よくて、とても たのしかったです。","The weather was good and it was a lot of fun."]],"Who did the writer go with?","A friend","Their mother","Nobody"],
+["コンビニで (at the shop)",[["「いらっしゃいませ。」","Welcome."],["「この おにぎりは いくらですか。」","How much is this rice ball?"],["「１５０<ruby>円<rt>えん</rt></ruby>です。」「じゃあ、<ruby>二<rt>ふた</rt></ruby>つ ください。」","It's 150 yen. Then two, please."]],"How much do two rice balls cost?","300 yen","150 yen","200 yen"],
+["あめの ひ (a rainy day)",[["<ruby>今日<rt>きょう</rt></ruby>は あめだから、どこにも いきません。","It's raining today, so I'm not going anywhere."],["へやで コーヒーを のみながら、<ruby>本<rt>ほん</rt></ruby>を よみます。","I read a book in my room while drinking coffee."],["しずかで、いい いちにちです。","It's quiet, a good day."]],"Why is the writer staying in?","It is raining","They are ill","They have to work"],
+["<ruby>夢<rt>ゆめ</rt></ruby> (a dream) N4",[["<ruby>日本語<rt>にほんご</rt></ruby>の <ruby>勉強<rt>べんきょう</rt></ruby>を <ruby>始<rt>はじ</rt></ruby>めて、<ruby>半年<rt>はんとし</rt></ruby>に なりました。","It has been half a year since I started studying Japanese."],["<ruby>最近<rt>さいきん</rt></ruby>、<ruby>簡単<rt>かんたん</rt></ruby>な <ruby>動画<rt>どうが</rt></ruby>が わかるように なりました。","Recently I've become able to understand easy videos."],["いつか <ruby>字幕<rt>じまく</rt></ruby>なしで アニメを <ruby>見<rt>み</rt></ruby>てみたいです。","Someday I want to try watching anime without subtitles."]],"What can the writer do now?","Understand easy videos","Watch anime without subtitles","Write a novel"]];
+
+const SENTENCES=[["I eat sushi.",["私は","寿司を","食べます"]],["There is a cat in the room.",["部屋に","猫が","います"]],["I go to school by bicycle.",["自転車で","学校に","行きます"]],["Tomorrow I will read a book.",["明日","本を","読みます"]],["My friend's house is big.",["友達の","家は","大きいです"]],["I want to drink water.",["水が","飲みたい","です"]],["Please speak slowly.",["ゆっくり","話して","ください"]],["I study Japanese every day.",["毎日","日本語を","勉強します"]],["It's cold, so I drink tea.",["寒いから","お茶を","飲みます"]],["I have been to Japan.",["日本に","行った","ことが","あります"]]];
+
+// Kana rows: [hiragana, katakana, romaji]
+const KANA_ROWS=[["あいうえお","アイウエオ","a i u e o"],["かきくけこ","カキクケコ","ka ki ku ke ko"],["さしすせそ","サシスセソ","sa shi su se so"],["たちつてと","タチツテト","ta chi tsu te to"],["なにぬねの","ナニヌネノ","na ni nu ne no"],["はひふへほ","ハヒフヘホ","ha hi fu he ho"],["まみむめも","マミムメモ","ma mi mu me mo"],["や ゆ よ","ヤ ユ ヨ","ya - yu - yo"],["らりるれろ","ラリルレロ","ra ri ru re ro"],["わ   を","ワ   ヲ","wa - - - wo"],["ん    ","ン    ","n - - - -"],["がぎぐげご","ガギグゲゴ","ga gi gu ge go"],["ざじずぜぞ","ザジズゼゾ","za ji zu ze zo"],["だぢづでど","ダヂヅデド","da ji zu de do"],["ばびぶべぼ","バビブベボ","ba bi bu be bo"],["ぱぴぷぺぽ","パピプペポ","pa pi pu pe po"]];
+const HINTS={"あ":"an Antenna with a loop","い":"two eels, 'ee-ls'","う":"a bent back, 'oof'","え":"an energetic runner","お":"a golf ball: 'oh!'","か":"a kite catching the wind","き":"a key","く":"a cuckoo's beak","け":"a keg beside a post","こ":"two koi swimming","さ":"a samurai's grin","し":"a fishhook: 'she' fishes","す":"a swing with a loop","せ":"a mouth saying 'say'","そ":"a zigzag of sewing","た":"it looks like 't' and 'a'","ち":"a cheerleader; like a 5","つ":"a tsunami wave","て":"a telescope","と":"a toe with a splinter","な":"a knot by a cross","に":"a knee","ぬ":"noodles with a curl","ね":"a cat (neko) with a curled tail","の":"a 'no' sign","は":"a house with an H","ひ":"a big grin, 'hee'","ふ":"Mount Fuji","へ":"a low hill","ほ":"like は with an extra roof bar","ま":"a mast with a loop","み":"the number 21: 'me' at 21","む":"a cow saying 'moo'","め":"an eye (me)","も":"a hook catching more worms","や":"a yak's horns","ゆ":"a unique fish","よ":"a yo-yo on a finger","ら":"a rabbit sitting","り":"two reeds","る":"a loop at the end: 'ru'","れ":"like ね, kicking out","ろ":"like る without the loop","わ":"like ね with a round belly","を":"someone stepping into water","ん":"it looks like an n"};
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), main=$("#main");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- romaji ---------- */
+const MAP={};KANA_ROWS.forEach(([h,k,r])=>{r.split(" ").forEach((ro,i)=>{if(ro!=="-"&&h[i]&&h[i]!==" "){MAP[h[i]]=ro;MAP[k[i]]=ro}})});
+function romaji(s){let o="",dbl=false;for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];
+ if(c==="っ"||c==="ッ"){dbl=true;continue}
+ if(c==="ー"){o+=o.slice(-1);continue}
+ let r=MAP[c]??c;
+ const y={"ゃ":"a","ゅ":"u","ょ":"o","ャ":"a","ュ":"u","ョ":"o"}[n];
+ if(y){const b=r.slice(0,-1);r=/^(sh|ch|j)$/.test(b)?b+y:b+"y"+y;i++}
+ if(dbl){o+=r[0];dbl=false}o+=r}
+ return o}
+const GREET={"こんにちは":"konnichiwa","こんばんは":"konbanwa"};
+
+/* ---------- items ---------- */
+const words={};Object.entries(VOCAB).forEach(([cat,s])=>words[cat]=s.split("\n").map(l=>{const[j,k,en]=l.split("|");return{id:"w:"+j,jp:j,kana:k||j,en}}));
+const kanji={};for(const L in KANJI)kanji[L]=KANJI[L].split("|").map(s=>{const[c,en,rd,ex,exr]=s.split(",");return{id:"j:"+c,jp:c,kana:rd,en,ex,exr}});
+const kanaItems=[];KANA_ROWS.forEach(([h,k,r],row)=>r.split(" ").forEach((ro,i)=>{if(ro!=="-"&&h[i]&&h[i]!==" "){kanaItems.push({id:"h:"+h[i],jp:h[i],kana:h[i],en:ro,row,set:"h",hint:HINTS[h[i]]});kanaItems.push({id:"k:"+k[i],jp:k[i],kana:k[i],en:ro,row,set:"k"})}}));
+const ITEMS={};[...Object.values(words).flat(),...CARDS,...Object.values(kanji).flat(),...kanaItems].forEach(x=>ITEMS[x.id]={...ITEMS[x.id],...x});
+
+/* ---------- saved progress ---------- */
+const KEY="komorebi-v1";
+const blank=()=>({start:day(),srs:{},done:{},days:{},mine:[],at:0});
+let S=blank();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const addMine=()=>S.mine.forEach(m=>ITEMS[m.id]=m);addMine();
+function merge(a,b){const o={...blank(),...a};
+ o.start=[a.start,b.start].filter(Boolean).sort()[0]||o.start;
+ o.srs={...b.srs};for(const[k,v]of Object.entries(a.srs||{}))if(!o.srs[k]||v.t>=o.srs[k].t)o.srs[k]=v;
+ o.done={...b.done,...a.done};o.days={...b.days,...a.days};
+ const m={};[...(b.mine||[]),...(a.mine||[])].forEach(x=>m[x.id]=x);o.mine=Object.values(m);return o}
+let docRef=null,timer;
+function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ clearTimeout(timer);timer=setTimeout(push,1200)}
+async function push(){if(!docRef)return;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){toast("Couldn't sync just now. Your progress is kept in this browser.")}}
+let cloud="Progress is saved in this browser.";
+async function connect(){try{if(!window.claude?.use)return;
+ const db=await claude.use("db"),user=await claude.use("user");if(!db||!user)return;
+ const id=await user.id();if(!id)return;
+ const ref=db.collection("data/users/"+id).doc("progress");
+ const snap=await ref.get();
+ if(snap.exists)S=merge(S,JSON.parse(JSON.stringify(snap.data())));
+ docRef=ref;cloud="Progress is saved privately to your account, so it follows you across devices.";addMine();save();
+ if(!session)render()}catch(e){}}
+function activity(){S.days[day()]=1}
+function streak(){let n=0,i=S.days[day()]?0:1;while(S.days[addDays(-i)]){n++;i++}return n}
+
+/* ---------- spaced repetition ---------- */
+const GAPS=[0,1,3,7,14,30,90];
+function addCard(id){if(!S.srs[id]){S.srs[id]={b:0,d:day(),t:Date.now()};return true}return false}
+const due=()=>Object.keys(S.srs).filter(id=>ITEMS[id]&&S.srs[id].d<=day());
+function grade(id,g){const c=S.srs[id]||{b:0};c.b=g===0?0:Math.min(6,c.b+g);c.d=g===0?day():addDays(GAPS[c.b]);c.t=Date.now();S.srs[id]=c;activity();save()}
+
+/* ---------- sound ---------- */
+let voice=null;const synth=window.speechSynthesis;
+const findVoice=()=>voice=synth?.getVoices().find(v=>v.lang.replace("_","-").startsWith("ja"))||null;
+if(synth){findVoice();synth.onvoiceschanged=findVoice}
+function say(t,rate=.85){if(!synth){toast("This browser can't play speech.");return}
+ try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=rate;if(findVoice())u.voice=voice;else if(synth.getVoices().length)toast("No Japanese voice found. Add one in your device's speech settings.");synth.speak(u)}catch(e){toast("Sound couldn't play.")}}
+const sayBtn=t=>`<button class="say" data-say="${esc(t)}" aria-label="Hear it">▶ hear</button>`;
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",3200)}
+const ro=x=>GREET[x.jp]||romaji(x.kana);
+
+/* ---------- daily card ---------- */
+function dayIndex(){return Math.max(0,Math.round((new Date(day()+"T12:00")-new Date(S.start+"T12:00"))/864e5))}
+const todayCard=()=>CARDS[dayIndex()%CARDS.length];
+function bigCard(c,label){return `<div class="card"><div class="tag"><span>${label}</span><span lang="ja">今日の言葉</span></div><div class="pic">${ART(c.art)}</div>
+<div class="jp" lang="ja">${c.jp}</div><div class="kana" lang="ja">${c.kana}</div><div class="en">${c.en}</div><div class="ro">${romaji(c.kana)}</div>
+<div style="margin-top:10px"><button class="say" data-say="${c.kana}" style="color:#2e2650;background:#e2f4eb">▶ hear it</button></div></div>`}
+
+/* ---------- study session ---------- */
+let session=null;
+function study(ids,title){if(!ids.length){toast("Nothing to review yet. Come back tomorrow or learn new cards.");return}
+ session={q:shuffle(ids),n:0,total:ids.length,open:false,title};drawStudy();scrollTo(0,0)}
+function drawStudy(){const s=session;
+ if(!s.q.length){main.innerHTML=`<div class="study panel"><div class="face" lang="ja">よくできました！</div><p style="margin:auto">Well done. You finished ${s.total} card${s.total>1?"s":""}.</p><div class="row"><button class="main" data-act="quit">Back</button></div></div>`;return}
+ const id=s.q[0],x=ITEMS[id],isK=/^[hk]:/.test(id),box=S.srs[id]?.b||0;
+ const rev=!isK&&id[0]!=="j"&&box>=2&&box%2===0;
+ const front=rev?`${x.art?ART(x.art):""}<h2>${esc(x.en)}</h2><p class="muted" style="margin:auto">Say it in Japanese, out loud.</p>`:`${x.art&&box<1?ART(x.art):""}<div class="face" lang="ja">${esc(x.jp)}</div><p class="muted" style="margin:auto">${isK?"What sound is this?":"What does it mean? How do you read it?"}</p>`;
+ const back=`${rev?`<div class="face" lang="ja">${esc(x.jp)}</div>`:x.art&&box>=1?ART(x.art):""}
+ ${isK?`<h2>${x.en}</h2>${x.hint?`<p style="margin:auto">Picture ${x.hint}.</p>`:""}`:`<div style="font-size:22px" lang="ja">${esc(x.kana)}</div>${id[0]==="j"?`<h2>${x.en}</h2><p style="margin:auto" lang="ja">${x.ex} (${x.exr})</p>`:`<div class="muted">${esc(ro(x))}</div><h2>${esc(x.en)}</h2>`}`}
+ <div>${sayBtn(id[0]==="j"?x.exr:x.kana)}</div>`;
+ main.innerHTML=`<div class="study"><p class="muted" style="margin:auto">${s.title}: ${s.q.length} left</p><div class="panel">${s.open?(rev?`<h2>${esc(x.en)}</h2>`:"")+back:front}
+ <div class="row">${s.open?`<button data-g="0">Again</button><button class="main" data-g="1">Got it</button><button data-g="2">Easy</button>`:`<button class="main" data-act="flip">Show answer</button>`}</div></div>
+ <button data-act="quit">Stop for now</button></div>`}
+
+/* ---------- multiple choice ---------- */
+let quiz=null;
+function startQuiz(qs,title){quiz={qs,i:0,score:0,title,picked:null};session={quiz:true};drawQuiz();scrollTo(0,0)}
+const mc=(prompt,right,wrong,extra={})=>({prompt,right,opts:shuffle([right,...wrong]),...extra});
+function pickWrong(pool,right,key){return shuffle([...new Set(pool.map(key))].filter(v=>v!==right)).slice(0,2)}
+function drawQuiz(){const z=quiz;
+ if(z.i>=z.qs.length){main.innerHTML=`<div class="study panel"><div class="face">${z.score}/${z.qs.length}</div><p style="margin:auto">${z.score/z.qs.length>=.8?"Strong work. You're ready to move on.":"Good practice. The misses are what to review next."}</p><div class="row"><button class="main" data-act="quit">Back</button></div></div>`;return}
+ const q=z.qs[z.i];
+ main.innerHTML=`<div class="study"><p class="muted" style="margin:auto">${z.title}: ${z.i+1} of ${z.qs.length}</p><div class="panel"><h2 lang="ja">${q.prompt}</h2>${q.audio?`<div class="row"><button class="main" data-say="${q.audio}">▶ Play</button><button data-say="${q.audio}" data-slow="1">Slowly</button></div>`:""}
+ <div class="opts">${q.opts.map((o,i)=>`<button data-o="${i}" lang="ja" ${z.picked!==null?"disabled":""} class="${z.picked===null?"":o===q.right?"good":i===z.picked?"bad":""}">${esc(o)}</button>`).join("")}</div>
+ ${z.picked!==null?`<p lang="ja" style="margin:12px auto">${q.after||""}</p><button class="main" data-act="next">Next</button>`:""}</div><button data-act="quit">Stop</button></div>`;
+ if(q.audio&&z.picked===null)say(q.audio)}
+const listenPool=()=>[...CARDS,...words["Greetings and phrases"],...words.Verbs,...words.Time];
+function listenQuiz(){startQuiz(shuffle(listenPool()).slice(0,10).map(x=>mc("What did you hear?",x.en,pickWrong(listenPool(),x.en,v=>v.en),{audio:x.kana,after:`${x.jp} (${x.kana})`})),"Listening")}
+function sentenceListen(){const all=GRAMMAR.N5.flatMap(g=>g[2].split("^").map(e=>e.split(";;")));
+ startQuiz(shuffle(all).slice(0,8).map(e=>mc("What does this sentence mean?",e[2],pickWrong(all,e[2],v=>v[2]),{audio:e[0],after:`${e[0]}<br>${e[1]}`})),"Sentence listening")}
+function mock(L){const voc=L==="N5"?[...CARDS,...words.Verbs,...words.Adjectives,...words.Places,...words.People]:words["N4 step up"];
+ const v=shuffle(voc).slice(0,6).map(x=>mc(`What does 「${x.jp}」 mean?`,x.en,pickWrong(voc,x.en,y=>y.en),{after:`${x.kana} (${romaji(x.kana)})`}));
+ const k=shuffle(kanji[L]).slice(0,6).map(x=>mc(`How do you read 「${x.ex}」?`,x.exr,pickWrong(kanji[L],x.exr,y=>y.exr),{after:`${x.jp} means ${x.en}`}));
+ const g=shuffle(GRAMMAR[L]).slice(0,8).map(x=>mc(x[3],x[4],x.slice(5),{after:x[0]}));
+ startQuiz([...v,...k,...g],L+" practice test")}
+let build=null;
+function newBuild(){const[en,parts]=SENTENCES[build?(build.n+1)%SENTENCES.length:0];build={n:build?(build.n+1)%SENTENCES.length:0,en,parts,pool:shuffle(parts.map((p,i)=>i)),pick:[]}}
+newBuild();
+
+/* ---------- views ---------- */
+const lessonKey=(L,i)=>L+":"+i;
+function nextLesson(){for(const L of["N5","N4"])for(let i=0;i<GRAMMAR[L].length;i++)if(!S.done[lessonKey(L,i)])return[L,i];return null}
+const learned=ids=>ids.filter(x=>S.srs[x.id]?.b>=2).length;
+const meter=(label,a,b)=>`<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><span>${label}</span><span class="muted">${a} of ${b}</span></div><div class="bar"><i style="width:${a/b*100}%"></i></div></div>`;
+let kanaSet="h",kanjiL="N5",gramL="N5",wordCat="Greetings and phrases",furi=true,openStory=0,showEn={};
+const tabs=(list,cur,attr)=>`<div class="row">${list.map(([v,t])=>`<button data-${attr}="${v}" class="${v===cur?"on":""}">${t}</button>`).join("")}</div>`;
+const V={
+today(){const c=todayCard(),d=due().length,nl=nextLesson(),h=new Date().getHours(),T=day(),f=S.done;
+ const added=!!S.srs[c.id],studied=!!f["listen:"+T];
+ const lessonDone=!!f["lessonDay:"+T];
+ return `<div class="today"><div>${bigCard(c,"Day "+(dayIndex()+1))}</div><div>
+ <h1 lang="ja" style="margin-top:0">${h<11?"おはよう":h<18?"こんにちは":"こんばんは"}！</h1>
+ <p class="muted">${h<11?"Ohayō, good morning.":h<18?"Konnichiwa, hello.":"Konbanwa, good evening."} Four small steps, about 20 to 30 minutes.</p>
+ <ol class="steps">
+ <li class="${added?"done":""}"><div><h3>Meet today's card</h3><span class="muted">Say <span lang="ja">${c.kana}</span> out loud three times.</span></div><button data-act="addToday" ${added?"disabled":""}>${added?"In your deck":"Add to deck"}</button></li>
+ <li class="${!d&&S.days[T]?"done":""}"><div><h3>Review</h3><span class="muted">${d} card${d===1?"":"s"} waiting</span></div><button class="main" data-act="review" ${d?"":"disabled"}>Start review</button></li>
+ <li class="${lessonDone?"done":""}"><div><h3>One grammar lesson</h3><span class="muted" lang="ja">${nl?GRAMMAR[nl[0]][nl[1]][0]:"All lessons finished"}</span></div><button data-act="goLesson" ${nl?"":"disabled"}>Open lesson</button></li>
+ <li class="${studied?"done":""}"><div><h3>Listen</h3><span class="muted">A short quiz, then 10 minutes of an easy video.</span></div><button data-act="listenToday">Start listening</button></li>
+ </ol>
+ <div class="row" style="margin-top:14px"><button data-act="more">Learn 5 more words</button></div></div></div>
+ <h2>How far you've come</h2><div class="panel">
+ ${meter("Hiragana",learned(kanaItems.filter(k=>k.set==="h")),kanaItems.length/2)}
+ ${meter("Katakana",learned(kanaItems.filter(k=>k.set==="k")),kanaItems.length/2)}
+ ${meter("Words",learned([...new Set([...CARDS,...Object.values(words).flat()].map(x=>x.id))].map(id=>({id}))),new Set([...CARDS,...Object.values(words).flat()].map(x=>x.id)).size)}
+ ${meter("N5 kanji",learned(kanji.N5),kanji.N5.length)}
+ ${meter("N5 grammar",GRAMMAR.N5.filter((g,i)=>f["N5:"+i]).length,GRAMMAR.N5.length)}
+ ${meter("N4 grammar",GRAMMAR.N4.filter((g,i)=>f["N4:"+i]).length,GRAMMAR.N4.length)}
+ <p class="muted">A card counts as learned after you remember it on two review rounds. ${cloud}</p></div>`},
+kana(){const set=kanaItems.filter(k=>k.set===kanaSet);
+ return `<h1>Kana, the first doorway</h1><p>Learn one row a day. Tap a character to hear it, then add the row to your reviews. Hiragana first, katakana second. In two or three weeks you can read both.</p>
+ ${tabs([["h","Hiragana"],["k","Katakana"]],kanaSet,"kset")}
+ ${KANA_ROWS.map((r,i)=>{const row=set.filter(k=>k.row===i),all=row.every(k=>S.srs[k.id]);
+ return `<h2 lang="ja">${row[0].jp} row</h2><div class="kana-grid">${row.map(k=>`<button data-say="${k.jp}" class="${S.srs[k.id]?.b>=2?"learned":""}"><b lang="ja">${k.jp}</b><small>${k.en}</small></button>`).join("")}</div>
+ ${kanaSet==="h"&&row[0].hint?`<p class="muted">Memory pictures: ${row.map(k=>`<span lang="ja">${k.jp}</span> ${k.hint}`).join(" · ")}</p>`:""}
+ <div class="row" style="margin-top:8px"><button data-row="${i}">${all?"Practise this row":"Add row and practise"}</button><button data-know="${i}">I already know it</button></div>`}).join("")}
+ <h2>Small tricks</h2><div class="panel"><p>A small <span lang="ja">っ</span> doubles the next consonant: <span lang="ja">きって</span> kitte (stamp). A small <span lang="ja">ゃ ゅ ょ</span> blends: <span lang="ja">きゃ</span> kya, <span lang="ja">しゅ</span> shu. Katakana uses <span lang="ja">ー</span> for a long vowel: <span lang="ja">コーヒー</span>. As particles, <span lang="ja">は</span> is read wa, <span lang="ja">へ</span> e, and <span lang="ja">を</span> o.</p></div>`},
+words(){const n=Math.min(dayIndex()+1,CARDS.length);
+ const list=wordCat==="My words"?S.mine:words[wordCat];
+ return `<h1>Your card album</h1><p>A new drawing arrives each day. You've collected ${n} of ${CARDS.length}. Tap one to hear it.</p>
+ <div class="grid">${CARDS.map((c,i)=>i<n||S.srs[c.id]?`<button class="tile" data-say="${c.kana}">${ART(c.art)}<b lang="ja">${c.jp}</b><span lang="ja">${c.kana}</span><br>${c.en}<br><small class="muted">${romaji(c.kana)}</small></button>`:i<n+6?`<div class="tile locked">Day ${i+1}</div>`:"").join("")}</div>
+ <h2>Word lists</h2>${tabs([...Object.keys(words),"My words"].map(k=>[k,k]),wordCat,"cat")}
+ ${wordCat==="My words"?`<div class="panel"><p>Heard a word in a video? Save it here and it joins your reviews.</p><div class="row"><input id="mj" placeholder="Japanese, e.g. 約束" lang="ja"><input id="mk" placeholder="Reading in kana" lang="ja"><input id="me" placeholder="English meaning"><button class="main" data-act="mine">Save word</button></div></div>`:`<p style="margin-top:12px"><button class="main" data-act="addList">Add 5 from this list to reviews</button></p>`}
+ <div class="list" style="margin-top:10px">${list.map(w=>`<div class="item"><div><b lang="ja">${esc(w.jp)}</b><small lang="ja">${esc(w.kana)} · ${esc(ro(w))}</small>${esc(w.en)}${S.srs[w.id]?" · ✓ in deck":""}</div>${sayBtn(w.kana)}</div>`).join("")||"<p class='muted'>No saved words yet.</p>"}</div>`},
+kanji(){return `<h1>Kanji, a few pictures at a time</h1><p>Start these after you can read hiragana. Learn each kanji inside a real word, five a day at most. Tap ▶ to hear the example.</p>
+ ${tabs([["N5","N5 set"],["N4","N4 set"]],kanjiL,"kl")}<p style="margin-top:12px"><button class="main" data-act="addKanji">Add next 5 and practise</button></p>
+ <div class="list">${kanji[kanjiL].map(k=>`<div class="item"><b lang="ja" style="font-size:40px">${k.jp}</b><div style="flex:1">${k.en}${S.srs[k.id]?" ✓":""}<small lang="ja">${k.kana}</small><small lang="ja">${k.ex} (${k.exr})</small></div>${sayBtn(k.exr)}</div>`).join("")}</div>`},
+grammar(){const nl=nextLesson();return `<h1>Grammar, one idea per sitting</h1><p>Read the idea, say the examples aloud, answer the check, then write one sentence of your own.</p>
+ ${tabs([["N5","N5"],["N4","N4"]],gramL,"gl")}
+ ${GRAMMAR[gramL].map((g,i)=>`<details id="L${gramL}${i}" ${nl&&nl[0]===gramL&&nl[1]===i?"open":""}><summary lang="ja">${S.done[gramL+":"+i]?"✓ ":""}${i+1}. ${g[0]}</summary><p lang="ja">${g[1]}</p>
+ ${g[2].split("^").map(e=>{const[j,r,en]=e.split(";;");return `<div class="ex"><b lang="ja">${j}</b> ${sayBtn(j)}<small>${r}</small>${en}</div>`}).join("")}
+ <p><strong>Check:</strong> <span lang="ja">${g[3]}</span></p><div class="row">${shuffle(g.slice(4)).map(o=>`<button lang="ja" data-check="${gramL}:${i}" data-v="${o}">${o}</button>`).join("")}</div></details>`).join("")}`},
+practice(){const b=build;return `<h1>Practice room</h1><p>Using the language is what makes it stick. Pick one.</p>
+ <div class="panel"><h3>Listening</h3><p>Train your ears for videos.</p><div class="row"><button class="main" data-act="listen">Words, 10 questions</button><button data-act="listenS">Sentences, 8 questions</button></div></div>
+ <div class="panel"><h3>Build the sentence</h3><p>${b.en}</p><p lang="ja" style="font-size:24px;min-height:38px">${b.pick.map(i=>b.parts[i]).join(" ")}</p><div class="row">${b.pool.filter(i=>!b.pick.includes(i)).map(i=>`<button lang="ja" data-chip="${i}">${b.parts[i]}</button>`).join("")}<button data-act="clear">Clear</button><button data-act="newB">Another</button></div></div>
+ <h2>Short readings</h2>${tabs(STORIES.map((s,i)=>[String(i),String(i+1)]),String(openStory),"story")}
+ ${(()=>{const s=STORIES[openStory];return `<div class="panel story ${furi?"":"nofuri"}"><h3 lang="ja">${s[0]}</h3>${s[1].map((l,i)=>`<p lang="ja">${l[0]} <button class="say" data-say="${esc(l[0].replace(/<rt>.*?<\/rt>|<[^>]+>/g,""))}">▶</button> <button class="say" data-en="${i}">English</button>${showEn[openStory+"-"+i]?`<br><span class="muted" style="font-size:16px;font-family:var(--ui)">${l[1]}</span>`:""}</p>`).join("")}<div class="row"><button data-act="furi">${furi?"Hide":"Show"} readings over kanji</button><button class="main" data-act="storyQ">Check understanding</button></div></div>`})()}
+ <h2>Practice tests</h2><div class="panel"><p>Twenty mixed questions in the style of the exam. These are practice questions, not real JLPT papers.</p><div class="row"><button class="main" data-act="mock5">N5 practice</button><button data-act="mock4">N4 practice</button></div></div>
+ ${window.claude?`<div class="panel" id="sensei"><h3>Ask sensei</h3><p>Write a sentence in Japanese to have it corrected, or ask anything. Claude answers, and it uses your Claude usage.</p><textarea id="ask" rows="3" placeholder="e.g. 私は寿司を好きです。 Is this right?"></textarea><div class="row" style="margin-top:8px"><button class="main" data-act="ask">Ask</button></div><p id="answer"></p></div>`:""}`},
+path(){return `<h1>Your path to N5, then N4</h1><p>JLPT has five levels, and N5 is the easiest. N5 needs roughly 800 words and 100 kanji. N4 needs about 1,500 words and 300 kanji. Study-hour estimates vary a lot, from about 150 to 600 hours for N5. At 45 minutes a day, plan on 7 to 12 months for N5 and about as long again for N4.</p>
+ ${[["Weeks 1 to 3: kana","One row of hiragana a day, then katakana. Daily card. Greetings."],["Months 2 and 3: foundations","N5 grammar lessons 1 to 12. Five new words a day. Easy videos for complete beginners every day."],["Months 4 to 7: N5","Finish N5 grammar and kanji. Read the short stories. Take a practice test every two weeks. Start a textbook such as Genki I alongside."],["After N5: N4","N4 grammar and kanji. Genki II. Graded readers. Videos with Japanese subtitles."]].map(([a,b])=>`<div class="panel"><h3>${a}</h3>${b}</div>`).join("")}
+ <h2>How to learn so it stays</h2><div class="panel">
+ <p><strong>Recall before you look.</strong> Try to answer, then flip. The effort is what builds memory.</p>
+ <p><strong>Space it out.</strong> Cards return after 1, 3, 7, 14, 30 and 90 days. Do reviews before new words. If reviews pile up, stop adding cards for a few days.</p>
+ <p><strong>Listen to a lot you mostly understand.</strong> Watch first without pausing. Then once more with Japanese subtitles and save two or three words.</p>
+ <p><strong>Speak and write early.</strong> Repeat sentences right after the speaker (shadowing). Write three sentences about your day.</p>
+ <p><strong>Small and daily beats long and rare.</strong> On a tired day, do only the review.</p></div>
+ <h2>Places to watch and read</h2><div class="panel">
+ <p><a href="https://www.youtube.com/@cijapanese" target="_blank" rel="noopener">Comprehensible Japanese</a>: slow videos with drawings, from complete beginner. youtube.com/@cijapanese</p>
+ <p><a href="https://www3.nhk.or.jp/nhkworld/en/learnjapanese/" target="_blank" rel="noopener">NHK World, Learn Japanese</a>: free short lessons. nhk.or.jp/nhkworld</p>
+ <p><a href="https://tadoku.org/japanese/en/free-books-en/" target="_blank" rel="noopener">Tadoku free books</a>: graded readers from level zero. tadoku.org</p>
+ <p><a href="https://www.jlpt.jp/e/" target="_blank" rel="noopener">Official JLPT site</a>: sample questions and test dates. jlpt.jp</p></div>
+ <p class="muted">This site is your daily home base. It does not hold every word on the way to N4, so add words you meet to “My words” and use a textbook for depth.</p>`}};
+
+function view(){const v=location.hash.slice(1);return V[v]?v:"today"}
+function render(){const v=view();main.innerHTML=V[v]();
+ document.querySelectorAll("#nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ const n=streak();$("#streak").textContent=n?`🌱 ${n} day${n>1?"s":""} in a row`:"🌱 Start your streak today"}
+function redraw(){const y=scrollY;const open=[...document.querySelectorAll("details[open]")].map(d=>d.id);render();if(view()==="grammar")document.querySelectorAll("details").forEach(d=>d.open=open.includes(d.id));scrollTo(0,y)}
+addEventListener("hashchange",()=>{session=null;render();scrollTo(0,0)});
+$("#nav").addEventListener("click",e=>{if(e.target.hash==="#"+view()){session=null;render()}});
+
+function addNext(list,n){const a=list.filter(x=>!S.srs[x.id]).slice(0,n);a.forEach(x=>addCard(x.id));save();return a.map(x=>x.id)}
+async function ask(btn){const q=$("#ask").value.trim(),out=$("#answer");if(!q){out.textContent="Write a sentence or a question first.";return}
+ const sample=window.claude?.use?await claude.use("sample"):null;
+ if(!sample){out.textContent="Sensei isn't available in this view. Open the page on claude.ai while signed in.";return}
+ btn.disabled=true;out.textContent="Thinking…";
+ try{const r=await sample("You are a kind Japanese teacher for a beginner aiming at JLPT N5/N4. Answer briefly in plain text with no markdown. If given a Japanese sentence, say whether it is correct, give the natural version with kana reading and romaji, and explain one point simply. Learner's message:\n"+q,{onText:({text})=>out.textContent=text,cache:false});out.textContent=r.text;activity();save()}
+ catch(e){out.textContent=e.code==="rate_limited"?"Too many questions just now. Try again in a little while.":"Sensei couldn't answer. Try again later."}
+ btn.disabled=false}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+ if(d.say){say(d.say,d.slow?.5:.85);return}
+ if(d.g!==undefined){const id=session.q.shift();grade(id,+d.g);if(d.g==="0")session.q.splice(Math.min(3,session.q.length),0,id);session.open=false;drawStudy();return}
+ if(d.o!==undefined){const q=quiz.qs[quiz.i];quiz.picked=+d.o;if(q.opts[quiz.picked]===q.right)quiz.score++;activity();save();drawQuiz();return}
+ if(d.kset){kanaSet=d.kset;redraw()}
+ else if(d.row!==undefined){const ids=kanaItems.filter(k=>k.set===kanaSet&&k.row==d.row).map(k=>(addCard(k.id),k.id));save();study(ids,"Kana row")}
+ else if(d.know!==undefined){kanaItems.filter(k=>k.set===kanaSet&&k.row==d.know).forEach(k=>S.srs[k.id]={b:3,d:addDays(7),t:Date.now()});save();redraw();toast("Marked as known. It comes back for a check in a week.")}
+ else if(d.cat){wordCat=d.cat;redraw()}
+ else if(d.kl){kanjiL=d.kl;redraw()}
+ else if(d.gl){gramL=d.gl;redraw()}
+ else if(d.story!==undefined){openStory=+d.story;redraw()}
+ else if(d.en!==undefined){const k=openStory+"-"+d.en;showEn[k]=!showEn[k];redraw()}
+ else if(d.chip!==undefined){build.pick.push(+d.chip);redraw();if(build.pick.length===build.parts.length){const ok=build.pick.map(i=>build.parts[i]).join("")===build.parts.join("");toast(ok?"正解！ Correct.":"Not quite. Press Clear and try again. The verb usually goes last.");if(ok){say(build.parts.join(""));activity();save()}}}
+ else if(d.check){const[L,i]=d.check.split(":"),g=GRAMMAR[L][i];if(d.v===g[4]){t.classList.add("on");S.done[d.check]=1;S.done["lessonDay:"+day()]=1;activity();save();toast("Correct. Lesson marked done.")}else toast("Not this one. Look at the examples and try again.")}
+ else switch(d.act){
+  case"addToday":addCard(todayCard().id);activity();save();say(todayCard().kana);render();break;
+  case"review":study(due(),"Review");break;
+  case"flip":session.open=true;drawStudy();break;
+  case"quit":session=null;quiz=null;render();break;
+  case"next":quiz.i++;quiz.picked=null;drawQuiz();break;
+  case"more":{const ids=addNext(Object.values(words).flat(),5);study(ids,"New words");break}
+  case"goLesson":{const n=nextLesson();gramL=n[0];location.hash="grammar";break}
+  case"listenToday":S.done["listen:"+day()]=1;activity();save();listenQuiz();break;
+  case"listen":listenQuiz();break;
+  case"listenS":sentenceListen();break;
+  case"addList":{const ids=addNext(words[wordCat],5);if(ids.length)study(ids,"New words");else toast("All of this list is already in your deck.");break}
+  case"addKanji":{const ids=addNext(kanji[kanjiL],5);if(ids.length)study(ids,"New kanji");else toast("You've added the whole set.");break}
+  case"mine":{const j=$("#mj").value.trim(),k=$("#mk").value.trim(),en=$("#me").value.trim();if(!j||!en){toast("Add the Japanese and the meaning.");return}const m={id:"u:"+j,jp:j,kana:k||j,en};S.mine=[...S.mine.filter(x=>x.id!==m.id),m];ITEMS[m.id]=m;addCard(m.id);save();redraw();toast("Saved and added to reviews.");break}
+  case"clear":build.pick=[];redraw();break;
+  case"newB":newBuild();redraw();break;
+  case"furi":furi=!furi;redraw();break;
+  case"storyQ":{const s=STORIES[openStory];startQuiz([mc(s[2],s[3],s.slice(4))],"Reading");break}
+  case"mock5":mock("N5");break;
+  case"mock4":mock("N4");break;
+  case"ask":ask(t);break;
+ }});
+save();render();connect();
+})();
+</script>
+</body>
+</html>
